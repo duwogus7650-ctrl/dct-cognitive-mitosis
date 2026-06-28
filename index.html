@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>인지 유사분열 · Cognitive Mitosis</title>
+<style>
+  /* ============ DESIGN TOKENS — blueprint / fork aesthetic ============ */
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel-2:#11161d;
+    --hair:#243b53; --hair-soft:#1c2733;
+    --ink:#c9d4e0; --ink-dim:#7d8da0; --ink-faint:#54616f;
+    --blue:#4c9aff; --blue-deep:#2d5fa8; --blue-bg:rgba(76,154,255,.08);
+    --amber:#f0a020; --amber-deep:#a86d12; --amber-bg:rgba(240,160,32,.08);
+    --crux:#e84c6a; --crux-bg:rgba(232,76,106,.10);
+    --green:#3fb950; --red:#f85149;
+    --mono:ui-monospace,'Cascadia Mono','Cascadia Code','Consolas','Source Code Pro',monospace;
+    --r:4px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:var(--mono);
+    font-size:14px; line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    background-image:
+      linear-gradient(var(--hair-soft) 1px,transparent 1px),
+      linear-gradient(90deg,var(--hair-soft) 1px,transparent 1px);
+    background-size:34px 34px;
+    background-position:-1px -1px;
+  }
+  ::selection{background:var(--blue);color:#001}
+  a{color:var(--blue)}
+  button{font-family:var(--mono); cursor:pointer}
+  textarea,input,select{font-family:var(--mono)}
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 16px 80px}
+
+  /* ============ HEADER ============ */
+  header.top{
+    border:1px solid var(--hair); background:var(--panel);
+    border-radius:var(--r); padding:16px 18px; margin-bottom:14px;
+    position:relative; overflow:hidden;
+  }
+  header.top::before{
+    content:""; position:absolute; left:50%; top:0; bottom:0; width:1px;
+    background:linear-gradient(var(--blue),transparent 45%,transparent 55%,var(--amber));
+    opacity:.5;
+  }
+  .brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .brand h1{
+    font-size:22px;margin:0;letter-spacing:.5px;font-weight:700;
+    color:#eef3f8;
+  }
+  .brand .en{color:var(--ink-dim);font-size:12px;letter-spacing:3px;text-transform:uppercase}
+  .brand .ver{
+    margin-left:auto;font-size:11px;color:var(--amber);
+    border:1px solid var(--amber-deep);border-radius:var(--r);
+    padding:2px 8px;background:var(--amber-bg);
+  }
+  .tagline{color:var(--ink-dim);font-size:12.5px;margin-top:6px}
+
+  /* ============ HONESTY PANEL ============ */
+  .honesty{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;
+    margin-top:12px;
+  }
+  .honesty .cell{
+    border:1px solid var(--hair-soft);border-radius:var(--r);
+    padding:8px 10px;font-size:11px;color:var(--ink-dim);background:var(--panel-2);
+  }
+  .honesty .cell b{color:var(--ink);font-weight:600}
+  .honesty .cell.live b{color:var(--green)}
+  .honesty .cell.demo b{color:var(--amber)}
+
+  /* ============ CONTROL BAR ============ */
+  .controls{
+    border:1px solid var(--hair);background:var(--panel);border-radius:var(--r);
+    padding:12px 14px;margin-bottom:14px;
+  }
+  .ctl-row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+  .field{display:flex;flex-direction:column;gap:4px}
+  .field label{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-faint)}
+  select,input[type=password]{
+    background:var(--panel-2);color:var(--ink);border:1px solid var(--hair);
+    border-radius:var(--r);padding:7px 9px;font-size:12.5px;
+  }
+  select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue)}
+  input[type=password]{min-width:230px}
+  .keyrow{flex:1;min-width:240px}
+  .keynote{font-size:10.5px;color:var(--ink-faint);margin-top:6px;line-height:1.45}
+  .keynote .lock{color:var(--blue)}
+  .btn{
+    background:var(--panel-2);color:var(--ink);border:1px solid var(--hair);
+    border-radius:var(--r);padding:7px 12px;font-size:12px;transition:.12s;
+  }
+  .btn:hover{border-color:var(--blue);color:#fff}
+  .btn.ghost{color:var(--ink-dim)}
+  .btn.danger:hover{border-color:var(--red);color:var(--red)}
+  .keystate{font-size:10.5px;margin-top:2px}
+  .keystate.ok{color:var(--green)} .keystate.no{color:var(--ink-faint)}
+
+  /* ============ DECISION INPUT ============ */
+  section.block{
+    border:1px solid var(--hair);background:var(--panel);border-radius:var(--r);
+    margin-bottom:14px;
+  }
+  .block-head{
+    display:flex;align-items:center;gap:10px;padding:10px 14px;
+    border-bottom:1px solid var(--hair-soft);
+  }
+  .block-head .idx{
+    font-size:10px;color:#001;background:var(--blue);border-radius:3px;
+    padding:1px 6px;font-weight:700;letter-spacing:1px;
+  }
+  .block-head h2{margin:0;font-size:13px;letter-spacing:.5px;color:#dde6ef;font-weight:600}
+  .block-head .sub{margin-left:auto;font-size:10.5px;color:var(--ink-faint)}
+  .block-body{padding:14px}
+  textarea#decision{
+    width:100%;min-height:88px;resize:vertical;
+    background:var(--panel-2);color:var(--ink);border:1px solid var(--hair);
+    border-radius:var(--r);padding:11px 12px;font-size:13.5px;line-height:1.55;
+  }
+  .samples{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .samples .chip{
+    background:var(--panel-2);border:1px dashed var(--hair);color:var(--ink-dim);
+    border-radius:var(--r);padding:5px 10px;font-size:11.5px;transition:.12s;
+  }
+  .samples .chip:hover{border-style:solid;border-color:var(--blue);color:#fff}
+  .runbar{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center}
+  .btn.run{
+    background:linear-gradient(90deg,var(--blue-deep),var(--blue));
+    color:#001;font-weight:700;border:none;padding:10px 20px;font-size:13px;
+    letter-spacing:.5px;
+  }
+  .btn.run:hover{filter:brightness(1.12)}
+  .btn.run:disabled{opacity:.45;cursor:not-allowed;filter:none}
+  .btn.demo-run{
+    background:transparent;border:1px solid var(--amber-deep);color:var(--amber);
+    padding:10px 18px;font-size:12.5px;
+  }
+  .btn.demo-run:hover{background:var(--amber-bg)}
+  .runstatus{font-size:11.5px;color:var(--ink-dim);margin-left:4px}
+  .mode-pill{font-size:10px;border-radius:3px;padding:2px 7px;letter-spacing:1px;font-weight:700}
+  .mode-pill.live{background:var(--green);color:#001}
+  .mode-pill.demo{background:var(--amber);color:#001}
+
+  /* ============ ASSUMPTION BARS ============ */
+  .assume-wrap{display:flex;flex-direction:column;gap:9px}
+  .assume{
+    border:1px solid var(--hair-soft);border-radius:var(--r);background:var(--panel-2);
+    padding:10px 12px;
+  }
+  .assume.bearing{border-color:var(--crux);background:var(--crux-bg)}
+  .assume .a-head{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+  .assume .a-tag{
+    font-size:9px;letter-spacing:1px;font-weight:700;border-radius:3px;padding:2px 6px;
+    background:var(--hair);color:var(--ink-dim);
+  }
+  .assume.bearing .a-tag{background:var(--crux);color:#fff}
+  .assume .a-text{font-size:12.5px;color:var(--ink);flex:1;line-height:1.45}
+  .assume .a-meta{display:flex;gap:16px;align-items:center;font-size:10px;color:var(--ink-faint)}
+  .meter{height:6px;border-radius:3px;background:var(--hair-soft);overflow:hidden;flex:1;min-width:60px}
+  .meter span{display:block;height:100%;border-radius:3px}
+  .meter.risk span{background:linear-gradient(90deg,var(--amber-deep),var(--crux))}
+  .meter.unc span{background:linear-gradient(90deg,var(--blue-deep),var(--blue))}
+  .a-bars{display:flex;gap:18px;margin-top:8px;flex-wrap:wrap}
+  .a-bars .b{display:flex;align-items:center;gap:7px;flex:1;min-width:160px}
+  .a-bars .b label{font-size:9px;letter-spacing:1px;color:var(--ink-faint);text-transform:uppercase;white-space:nowrap}
+  .a-bars .b .pct{font-size:10px;color:var(--ink-dim);width:30px;text-align:right}
+
+  /* ============ DEBATE / FORK ============ */
+  .fork{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:760px){.fork{grid-template-columns:1fr}}
+  .advocate{
+    border:1px solid var(--hair);border-radius:var(--r);background:var(--panel);
+    display:flex;flex-direction:column;min-height:120px;
+  }
+  .advocate.A{border-top:3px solid var(--blue)}
+  .advocate.B{border-top:3px solid var(--amber)}
+  .adv-head{display:flex;align-items:center;gap:9px;padding:9px 12px;border-bottom:1px solid var(--hair-soft)}
+  .adv-dot{width:9px;height:9px;border-radius:50%}
+  .A .adv-dot{background:var(--blue);box-shadow:0 0 8px var(--blue)}
+  .B .adv-dot{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+  .adv-head .name{font-size:12px;font-weight:700;letter-spacing:.5px}
+  .A .name{color:var(--blue)} .B .name{color:var(--amber)}
+  .adv-head .stance{font-size:10.5px;color:var(--ink-dim);margin-left:auto;text-align:right;max-width:55%}
+  .adv-body{
+    padding:12px;font-size:12.5px;line-height:1.62;color:var(--ink);
+    white-space:pre-wrap;overflow-wrap:break-word;flex:1;
+    min-height:60px;
+  }
+  .adv-body .round-tag{
+    display:inline-block;font-size:9px;letter-spacing:1px;color:var(--ink-faint);
+    border:1px solid var(--hair-soft);border-radius:3px;padding:1px 6px;margin:10px 0 5px;
+  }
+  .A .adv-body .round-tag{color:var(--blue);border-color:var(--blue-deep)}
+  .B .adv-body .round-tag{color:var(--amber);border-color:var(--amber-deep)}
+  .cursor-blink::after{content:"▌";color:var(--ink-dim);animation:bl 1s steps(2) infinite}
+  @keyframes bl{0%,50%{opacity:1}50.1%,100%{opacity:0}}
+
+  /* ============ CRUX ============ */
+  .crux-card{
+    border:1px solid var(--crux);background:var(--crux-bg);border-radius:var(--r);
+    padding:14px 16px;
+  }
+  .crux-card .ct{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+  .crux-card .ct .lbl{font-size:10px;letter-spacing:2px;color:var(--crux);font-weight:700;text-transform:uppercase}
+  .crux-card .ctext{font-size:14.5px;color:#fff;line-height:1.5;font-weight:600}
+  .crux-card .cwhy{font-size:12px;color:var(--ink);margin-top:9px;line-height:1.55}
+
+  /* ============ DECISIVE TEST (payoff) ============ */
+  .test-card{
+    border:1px solid var(--hair);border-radius:var(--r);background:var(--panel-2);
+    padding:0;overflow:hidden;
+  }
+  .test-head{
+    padding:11px 14px;border-bottom:1px solid var(--hair-soft);
+    display:flex;align-items:center;gap:10px;background:var(--blue-bg);
+  }
+  .test-head .star{color:var(--amber)}
+  .test-head .t{font-size:12.5px;font-weight:700;color:#eef3f8}
+  .test-grid{padding:14px;display:grid;gap:12px}
+  .test-do{
+    border-left:3px solid var(--blue);padding:8px 12px;background:var(--panel);
+    border-radius:0 var(--r) var(--r) 0;font-size:13px;line-height:1.55;
+  }
+  .test-do .k{font-size:10px;letter-spacing:1px;color:var(--blue);text-transform:uppercase;display:block;margin-bottom:4px}
+  .outcomes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:620px){.outcomes{grid-template-columns:1fr}}
+  .outcome{border:1px solid var(--hair-soft);border-radius:var(--r);padding:9px 11px;font-size:11.5px;line-height:1.5}
+  .outcome .res{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-faint);margin-bottom:4px;display:block}
+  .outcome.pos{border-color:var(--blue-deep)} .outcome.pos .res{color:var(--blue)}
+  .outcome.neg{border-color:var(--amber-deep)} .outcome.neg .res{color:var(--amber)}
+  .delta{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    border:1px solid var(--hair);border-radius:var(--r);padding:12px 14px;background:var(--panel);
+  }
+  .delta .conf{display:flex;flex-direction:column;align-items:center;gap:3px}
+  .delta .conf .v{font-size:24px;font-weight:700}
+  .delta .conf .v.before{color:var(--ink-dim)}
+  .delta .conf .v.after{color:var(--green)}
+  .delta .conf .cl{font-size:9px;letter-spacing:1px;color:var(--ink-faint);text-transform:uppercase}
+  .delta .arrow{font-size:22px;color:var(--ink-faint)}
+  .delta .bar-track{flex:1;min-width:120px;height:10px;border-radius:5px;background:var(--hair-soft);position:relative;overflow:hidden}
+  .delta .bar-track .fill-b{position:absolute;left:0;top:0;bottom:0;background:var(--ink-faint);opacity:.5}
+  .delta .bar-track .fill-a{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--blue),var(--green))}
+  .delta .gain{font-size:11px;color:var(--green)}
+
+  /* ============ JOURNAL ============ */
+  .journal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .journal-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:11px}
+  .jcard{
+    border:1px solid var(--hair-soft);border-radius:var(--r);background:var(--panel-2);
+    padding:11px 12px;display:flex;flex-direction:column;gap:7px;
+  }
+  .jcard .jd{font-size:12.5px;color:#dde6ef;font-weight:600;line-height:1.4}
+  .jcard .jmeta{font-size:10px;color:var(--ink-faint);display:flex;justify-content:space-between;gap:8px}
+  .jcard .jmeta .mp{font-weight:700}
+  .jcard .jcrux{font-size:11px;color:var(--ink-dim);border-left:2px solid var(--crux);padding-left:8px;line-height:1.45}
+  .jcard .jtest{font-size:11px;color:var(--ink-dim);border-left:2px solid var(--blue);padding-left:8px;line-height:1.45}
+  .jcard .joutcome{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px}
+  .jcard .joutcome input{
+    flex:1;min-width:120px;background:var(--bg);border:1px solid var(--hair);
+    border-radius:var(--r);color:var(--ink);font-size:11px;padding:5px 7px;
+  }
+  .jcard .jrow{display:flex;gap:7px;justify-content:flex-end}
+  .jcard .jrow button{font-size:10.5px;padding:4px 9px}
+  .jcard .jout-saved{font-size:11px;color:var(--green);border-left:2px solid var(--green);padding-left:8px}
+  .empty{color:var(--ink-faint);font-size:12px;padding:14px;text-align:center;border:1px dashed var(--hair-soft);border-radius:var(--r)}
+
+  /* ============ TOAST / ERR ============ */
+  .toast{
+    position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+    background:var(--panel);border:1px solid var(--hair);border-left:3px solid var(--blue);
+    border-radius:var(--r);padding:11px 16px;font-size:12px;color:var(--ink);
+    max-width:90vw;z-index:50;box-shadow:0 8px 30px rgba(0,0,0,.5);
+  }
+  .toast.err{border-left-color:var(--red)} .toast.err b{color:var(--red)}
+  .toast.ok{border-left-color:var(--green)}
+  .hidden{display:none !important}
+  footer{margin-top:30px;text-align:center;color:var(--ink-faint);font-size:10.5px;line-height:1.7}
+  .spin{display:inline-block;width:10px;height:10px;border:2px solid var(--hair);border-top-color:var(--blue);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== HEADER ===== -->
+  <header class="top">
+    <div class="brand">
+      <h1>인지 유사분열</h1>
+      <span class="en">Cognitive Mitosis</span>
+      <span class="ver">R1 · LIVE 멀티에이전트</span>
+    </div>
+    <div class="tagline">결정을 둘로 쪼개 논쟁시키는 두 번째 뇌 — 핵심 가정 추출 → 두 변론가 실시간 논쟁 → 핵심쟁점 → 정보가치 1위 결정적 테스트.</div>
+    <div class="honesty">
+      <div class="cell demo"><b>오프라인 = 데모</b> · 정해진 스캐폴드(진짜 추론 아님). 키·인터넷 없이 작동.</div>
+      <div class="cell live"><b>라이브 = 진짜 추론</b> · 실제 Claude 멀티에이전트가 실시간으로 논쟁.</div>
+      <div class="cell"><b>키는 브라우저에만</b> 저장 · api.anthropic.com 으로만 전송.</div>
+      <div class="cell"><b>사고 보조 도구</b> · 결정을 대신하지 않습니다.</div>
+    </div>
+  </header>
+
+  <!-- ===== CONTROLS ===== -->
+  <div class="controls">
+    <div class="ctl-row">
+      <div class="field">
+        <label>모델</label>
+        <select id="model">
+          <option value="claude-opus-4-8">Opus 4.8 (기본 · 최상)</option>
+          <option value="claude-sonnet-4-6">Sonnet 4.6 (균형)</option>
+          <option value="claude-haiku-4-5">Haiku 4.5 (빠름)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>추론 강도 (effort)</label>
+        <select id="effort">
+          <option value="low">low</option>
+          <option value="medium">medium</option>
+          <option value="high" selected>high</option>
+          <option value="xhigh">xhigh</option>
+          <option value="max">max</option>
+        </select>
+      </div>
+      <div class="field keyrow">
+        <label>Anthropic API 키 (sk-ant-…)</label>
+        <input type="password" id="apikey" placeholder="sk-ant-... 붙여넣기 → 자동 저장" autocomplete="off">
+        <div class="keystate no" id="keystate">키 없음 — 오프라인 데모 + 일지만 사용 가능</div>
+      </div>
+      <div class="field">
+        <label>&nbsp;</label>
+        <button class="btn danger" id="clearKey">키 지우기</button>
+      </div>
+    </div>
+    <div class="keynote">
+      <span class="lock">🔒</span> 키는 이 브라우저(localStorage)에만 저장되고 <b>api.anthropic.com</b> 으로만 전송됩니다. 코드에 하드코딩하지 않으며 어떤 서버에도 보내지 않습니다.
+      브라우저 직접 호출이라 <code>anthropic-dangerous-direct-browser-access</code> 헤더로 CORS를 엽니다.
+    </div>
+  </div>
+
+  <!-- ===== 1. DECISION INPUT ===== -->
+  <section class="block">
+    <div class="block-head"><span class="idx">01</span><h2>결정 입력</h2><span class="sub">엉킨 결정 하나를 그대로 적으세요</span></div>
+    <div class="block-body">
+      <textarea id="decision" placeholder="예: 우리 서비스를 Rust로 재작성할까? 성능 문제는 있지만 팀은 작고 출시 압박이 큰데…"></textarea>
+      <div class="samples" id="samples"></div>
+      <div class="runbar">
+        <button class="btn run" id="runLive">⚡ 라이브 분열 실행</button>
+        <button class="btn demo-run" id="runDemo">데모 스캐폴드 (오프라인)</button>
+        <span class="runstatus" id="runstatus"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 2. ASSUMPTION EXTRACTION ===== -->
+  <section class="block" id="sec-assume">
+    <div class="block-head"><span class="idx">02</span><h2>핵심 가정 추출</h2>
+      <span class="sub" id="assumeMode"></span></div>
+    <div class="block-body"><div class="assume-wrap" id="assumeWrap"></div></div>
+  </section>
+
+  <!-- ===== 3. FORK / DEBATE ===== -->
+  <section class="block" id="sec-fork">
+    <div class="block-head"><span class="idx">03</span><h2>두 변론가로 분열 — 실시간 논쟁</h2>
+      <span class="sub" id="forkMode"></span></div>
+    <div class="block-body">
+      <div class="fork">
+        <div class="advocate A">
+          <div class="adv-head"><span class="adv-dot"></span><span class="name">변론가 A · 파랑</span>
+            <span class="stance" id="stanceA">—</span></div>
+          <div class="adv-body" id="bodyA"></div>
+        </div>
+        <div class="advocate B">
+          <div class="adv-head"><span class="adv-dot"></span><span class="name">변론가 B · 앰버</span>
+            <span class="stance" id="stanceB">—</span></div>
+          <div class="adv-body" id="bodyB"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 4. CRUX ===== -->
+  <section class="block" id="sec-crux">
+    <div class="block-head"><span class="idx">04</span><h2>핵심쟁점 합성</h2>
+      <span class="sub">해결되면 결정이 뒤집히는 단 하나</span></div>
+    <div class="block-body"><div id="cruxWrap"></div></div>
+  </section>
+
+  <!-- ===== 5. DECISIVE TEST ===== -->
+  <section class="block" id="sec-test">
+    <div class="block-head"><span class="idx">05</span><h2>정보가치 1위 · 결정적 테스트</h2>
+      <span class="sub">불확실성을 가장 많이 줄이는 단 하나의 관찰</span></div>
+    <div class="block-body"><div id="testWrap"></div></div>
+  </section>
+
+  <!-- ===== JOURNAL ===== -->
+  <section class="block" id="sec-journal">
+    <div class="block-head"><span class="idx">📓</span><h2>결정 일지</h2>
+      <span class="sub">핵심쟁점 + 결정적 테스트 + (나중에 적는) 실제 결과</span></div>
+    <div class="block-body">
+      <div class="journal-actions">
+        <button class="btn" id="saveJournal">＋ 이 결정을 일지에 저장</button>
+        <button class="btn ghost" id="exportJournal">내보내기(JSON)</button>
+        <button class="btn ghost danger" id="clearJournal">일지 전체 삭제</button>
+      </div>
+      <div class="journal-cards" id="journalCards"></div>
+    </div>
+  </section>
+
+  <footer>
+    인지 유사분열 R1 · 단일 HTML · 외부 의존성 0 · 오프라인 스캐폴드 + 라이브 Claude Messages API.<br>
+    이 도구는 당신의 사고를 둘로 갈라 충돌시켜 맹점을 비추는 보조장치일 뿐, 결정의 책임은 당신에게 있습니다.
+  </footer>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+/* ====================================================================
+   인지 유사분열 R1 — vanilla JS, no deps.
+   Two engines:
+     (A) OFFLINE SCAFFOLD  — template assumption extraction + keyword
+         advocate scaffolds + VOI-ranked decisive test. Honest: NOT
+         real reasoning. Auto-runs on load.
+     (B) LIVE  — real Claude multi-agent reasoning via browser-direct
+         Messages API with SSE streaming.
+   Plus a localStorage DECISION JOURNAL.
+==================================================================== */
+(function(){
+'use strict';
+
+/* ---------- DOM helpers ---------- */
+const $ = s => document.querySelector(s);
+const el = (t,c,txt)=>{const e=document.createElement(t); if(c)e.className=c; if(txt!=null)e.textContent=txt; return e;};
+const esc = s => (s==null?'':String(s));
+// HTML-escape for any dynamic text that flows into an innerHTML sink (e.g. toast).
+const escHTML = s => (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const clamp = (n,a,b)=>Math.max(a,Math.min(b,n));
+
+/* ---------- persistent state ---------- */
+const LS = {
+  key:'cm_apikey', model:'cm_model', effort:'cm_effort', journal:'cm_journal_v1'
+};
+let lastRun = null; // holds the latest analysis result for journaling
+
+/* ---------- sample decisions ---------- */
+const SAMPLES = [
+  "우리 서비스를 Rust로 재작성할까?",
+  "이 스타트업 오퍼를 받고 대기업을 떠날까?",
+  "가격을 30% 올릴까?",
+  "지금 채용을 2배로 늘릴까?",
+  "이 기능을 직접 만들까, 외주를 줄까?"
+];
+
+/* ====================================================================
+   OFFLINE SCAFFOLD ENGINE (v0 — honest deterministic templates)
+   This is NOT real reasoning. It pattern-matches the decision text into
+   a load-bearing-assumption template, builds two keyword advocate
+   scaffolds, and ranks candidate tests by a transparent VOI proxy.
+==================================================================== */
+const LEX = {
+  // signal -> {assumption template, crux, pro-keywords, con-keywords}
+  rewrite:{ kw:['재작성','rewrite','rust','리팩','마이그','migrat','재구축','포팅','새로','새 언어','언어 바�'],
+    bearing:"현재 시스템의 한계가 '재작성'으로 해결될 만큼 본질적이고, 재작성 비용보다 그 이득이 크다",
+    crux:"고통의 원인이 '언어/아키텍처' 자체인가, 아니면 재작성해도 그대로 따라올 설계·도메인 복잡성인가",
+    pro:["성능 병목이 런타임 한계에서 온다면 재작성만이 천장을 올린다","기술 부채가 복리로 쌓여 변경 비용이 이미 재작성 비용에 근접했다","팀 사기·채용 매력 같은 무형 이득도 실재한다"],
+    con:["재작성은 거의 항상 추정의 2~3배가 걸리고 그동안 신규 가치가 멈춘다","문제의 70%는 언어가 아니라 도메인 모델·요구사항 불명확에서 온다 — 재작성해도 따라온다","점진적 strangler-fig 리팩토링으로 같은 이득을 위험 분산해 얻을 수 있다"]},
+  offer:{ kw:['오퍼','offer','이직','떠날','퇴사','스타트업','대기업','잡 ','연봉','회사를','직장'],
+    bearing:"새 자리가 주는 성장·지분·자율의 기대값이, 잃는 안정성·네트워크·복리 보상보다 위험조정 후에도 크다",
+    crux:"이 베팅의 핵심 변수가 '회사의 생존확률'인가, '나의 성장 곡선'인가 — 둘 중 무엇에 더 민감한가",
+    pro:["초기 단계의 학습 속도·책임 범위는 대기업에서 몇 년치를 1년에 압축한다","지분의 기대값과 상방이 안정 연봉의 한계를 넘을 수 있다","후회 최소화: 안 해본 길에 대한 미련이 더 비쌀 수 있다"],
+    con:["스타트업 다수는 2년 내 좌초 — 지분 기대값은 종종 0에 수렴한다","대기업의 브랜드·네트워크·복리 보상은 다음 점프의 옵션가치를 키운다","협상으로 현 직장에서 같은 성장 기회를 만들 수도 있다"]},
+  price:{ kw:['가격','price','인상','올릴','요금','과금','pricing','30%','할인','단가'],
+    bearing:"고객이 인지하는 가치가 새 가격을 정당화하고, 이탈로 잃는 매출보다 단가 상승 이득이 크다",
+    crux:"우리 수요의 가격탄력성이 실제로 얼마인가 — 핵심 세그먼트는 가격에 둔감한가 민감한가",
+    pro:["가격은 가장 강력한 이익 레버 — 1% 인상이 비용절감 몇 %보다 이익에 크다","저가는 종종 '싸구려' 신호를 보내 오히려 고가치 고객을 밀어낸다","현재 가격이 전달 가치보다 낮다는 정황(낮은 이탈, 높은 NPS)이 있다"],
+    con:["탄력성을 모르면 인상은 조용한 이탈로 매출을 깎을 수 있다","경쟁사가 즉시 가격으로 반격해 점유율을 빼앗을 수 있다","기존 고객의 신뢰·계약 조항이 일괄 인상을 막을 수 있다"]},
+  hire:{ kw:['채용','hire','뽑','인력','팀을 늘','headcount','확장','2배','사람을'],
+    bearing:"지금의 병목이 '사람 수'이고, 추가 인력이 합류 비용을 넘어 산출을 실제로 늘린다",
+    crux:"성장 병목이 '인력 용량'인가, 아니면 더 사람을 넣어도 풀리지 않는 '프로세스·집중'인가",
+    pro:["수요가 명확히 인력 용량에 막혀 있다면 채용이 직접적 해법이다","채용·온보딩 리드타임 때문에 미리 당겨야 적시에 준비된다","핵심 인재는 시장에 늘 있지 않다 — 기회가 왔을 때 잡아야 한다"],
+    con:["브룩스 법칙: 늦은 프로젝트에 인력 추가는 더 늦출 수 있다(조정 비용)","채용은 고정비 — 수요가 꺾이면 해고의 고통과 사기 타격이 따른다","병목이 프로세스·우선순위라면 사람을 늘려도 산출은 안 는다"]},
+  build:{ kw:['직접 만들','외주','build','buy','구매','자체','벤더','솔루션','사올','만들까'],
+    bearing:"이 역량이 우리의 핵심 차별화이고, 직접 만드는 통제·적합성 이득이 시간·유지비용을 넘는다",
+    crux:"이것이 '핵심 차별화 역량'인가, 아니면 남이 더 잘하는 '범용 인프라'인가",
+    pro:["핵심 차별화라면 직접 만들어 통제권과 학습을 내재화해야 한다","장기적으로 라이선스·종속 비용이 자체 개발비를 넘을 수 있다","우리 워크플로에 꼭 맞춘 적합성은 범용 솔루션이 못 준다"],
+    con:["범용 문제는 전문 벤더가 더 싸고 빠르고 안정적으로 푼다","직접 만들면 영원히 유지보수의 주인이 된다 — 숨은 비용","지금 만드는 시간은 진짜 핵심에 쓸 시간을 빼앗는다"]}
+};
+const GENERIC = {
+  bearing:"이 결정이 전제하는, 가장 불확실하면서 동시에 결과에 가장 큰 영향을 주는 하나의 믿음이 실제로 참이다",
+  crux:"이 결정의 결과를 가장 크게 좌우하는 핵심 변수의 실제 값을, 우리가 추측이 아니라 증거로 알고 있는가",
+  pro:["기다림에도 비용이 있다 — 행동의 옵션가치와 학습 효과는 과소평가되기 쉽다","최악의 시나리오가 실제로는 회복 가능하다면, 빠른 실행이 정보를 가장 싸게 산다","현 상태 유지(do nothing)도 하나의 베팅이며 그 위험은 종종 숨겨져 있다"],
+  con:["되돌릴 수 없는 결정은 정보가 더 모일 때까지 미루는 것이 합리적이다","핵심 가정이 검증되지 않았다면 큰 베팅은 도박에 가깝다","작은 역가역적(reversible) 실험으로 같은 정보를 더 싸게 살 수 있다"]
+};
+function classify(text){
+  const t=(text||'').toLowerCase();
+  let best=null,bestScore=0;
+  for(const k in LEX){
+    let s=0; for(const w of LEX[k].kw){ if(t.includes(w.toLowerCase())) s++; }
+    if(s>bestScore){bestScore=s;best=k;}
+  }
+  return best && bestScore>0 ? {key:best, ...LEX[best]} : {key:'generic', ...GENERIC};
+}
+// transparent VOI proxy: candidate tests scored by (uncertainty it resolves)
+//  × (impact on decision) ÷ (cost+time to run). All on a 0..1 readable scale.
+function buildScaffold(text){
+  const c = classify(text);
+  const decision = (text||'').trim() || "결정을 입력하세요";
+  // secondary assumptions (generic but tied to category)
+  const secondary = [
+    {text:"되돌릴 수 있는 결정이다 (실수해도 복구 가능)", risk:.45, unc:.55},
+    {text:"지금이 결정하기에 적절한 타이밍이다", risk:.5, unc:.6},
+    {text:"필요한 자원(시간·돈·사람)을 실제로 감당할 수 있다", risk:.55, unc:.5},
+    {text:"이해관계자들이 이 방향에 동의·지지한다", risk:.4, unc:.5}
+  ];
+  // candidate tests with VOI proxy components
+  const cands = [
+    {do:"가장 의심스러운 핵심 가정을 직접 측정하는 작은 실험을 1주 안에 돌린다",
+      unc:.85, impact:.9, cost:.3},
+    {do:"이미 같은 결정을 내린 3명에게 결과를 인터뷰한다(생존자/실패자 모두)",
+      unc:.6, impact:.7, cost:.2},
+    {do:"되돌릴 수 있는 소규모 파일럿으로 실제 반응 데이터를 수집한다",
+      unc:.8, impact:.85, cost:.45},
+    {do:"핵심 숫자(탄력성/이탈/용량 등) 한 개를 기존 데이터에서 추정해본다",
+      unc:.55, impact:.6, cost:.15},
+    {do:"최악 시나리오의 실제 손실과 복구 경로를 종이에 끝까지 적어본다",
+      unc:.4, impact:.5, cost:.1}
+  ];
+  cands.forEach(x=>{ x.voi = (x.unc*x.impact)/(0.4+x.cost); });
+  cands.sort((a,b)=>b.voi-a.voi);
+  const top = cands[0];
+  // confidence delta proxy
+  const before = 0.33 + 0.06*(c.key!=='generic'?1:0);
+  const after = clamp(before + top.unc*top.impact*0.55, 0, 0.95);
+  return {
+    engine:'demo',
+    decision,
+    bearing:{ text:c.bearing, risk:.78, unc:.8 },
+    secondary,
+    stanceA:"이 결정을 실행해야 한다 — 헌신적 찬성",
+    stanceB:"이 결정을 보류·반대해야 한다 — 헌신적 반대",
+    advA: c.pro,
+    advB: c.con,
+    rebuttalA:"B의 위험은 대부분 '관리 가능한' 위험이다 — 작게 시작해 학습하면 상방은 남고 하방은 잘린다.",
+    rebuttalB:"A의 상방은 '핵심 가정이 참일 때만' 존재한다 — 그 가정이 아직 검증 안 됐다는 게 바로 문제다.",
+    crux:{ text:c.crux, why:"두 변론가의 충돌이 결국 이 한 점에서 갈린다. 이게 풀리면 어느 쪽이 옳은지 거의 자동으로 정해진다." },
+    test:{
+      do: top.do,
+      posMean:"가정이 참으로 확인되면 → 실행 쪽 확신이 크게 오른다. 빠르게 헌신하라.",
+      negMean:"가정이 거짓으로 드러나면 → 이 방향을 접거나 재설계하라. 큰 손실을 싸게 피한 것이다.",
+      before, after,
+      voiNote:"VOI 프록시 = (해소하는 불확실성 × 결정 영향) ÷ (비용+시간). 후보 "+cands.length+"개 중 1위."
+    }
+  };
+}
+
+/* ====================================================================
+   RENDERERS  (shared by demo + live)
+==================================================================== */
+function pctTxt(x){ return Math.round(x*100)+'%'; }
+function bar(meterClass,label,val){
+  const wrap=el('div','b');
+  wrap.appendChild(el('label',null,label));
+  const m=el('div','meter '+meterClass); const sp=el('span'); sp.style.width=pctTxt(val); m.appendChild(sp);
+  wrap.appendChild(m);
+  wrap.appendChild(el('span','pct',pctTxt(val)));
+  return wrap;
+}
+function renderAssumptions(r){
+  $('#assumeMode').innerHTML = r.engine==='live'
+    ? '<span class="mode-pill live">LIVE</span>'
+    : '<span class="mode-pill demo">DEMO</span>';
+  const w=$('#assumeWrap'); w.innerHTML='';
+  // load-bearing
+  const lb=el('div','assume bearing');
+  const h=el('div','a-head');
+  h.appendChild(el('span','a-tag','LOAD-BEARING'));
+  h.appendChild(el('span','a-text',r.bearing.text));
+  lb.appendChild(h);
+  const bars=el('div','a-bars');
+  bars.appendChild(bar('risk','위험',r.bearing.risk));
+  bars.appendChild(bar('unc','불확실성',r.bearing.unc));
+  lb.appendChild(bars);
+  w.appendChild(lb);
+  // secondary
+  (r.secondary||[]).forEach(s=>{
+    const a=el('div','assume');
+    const ah=el('div','a-head');
+    ah.appendChild(el('span','a-tag','보조'));
+    ah.appendChild(el('span','a-text',s.text));
+    a.appendChild(ah);
+    const b=el('div','a-bars');
+    b.appendChild(bar('risk','위험',s.risk));
+    b.appendChild(bar('unc','불확실성',s.unc));
+    a.appendChild(b);
+    w.appendChild(a);
+  });
+}
+function renderStances(r){
+  $('#stanceA').textContent = r.stanceA||'헌신적 찬성';
+  $('#stanceB').textContent = r.stanceB||'헌신적 반대';
+}
+function bodyHTML_demo(side,r){
+  const list = side==='A'? r.advA : r.advB;
+  const reb = side==='A'? r.rebuttalA : r.rebuttalB;
+  const b = $(side==='A'?'#bodyA':'#bodyB'); b.innerHTML='';
+  b.appendChild(el('span','round-tag','오프닝'));
+  (list||[]).forEach(p=>{ const d=el('div',null,'• '+p); d.style.margin='4px 0'; b.appendChild(d); });
+  b.appendChild(el('span','round-tag','반박 라운드'));
+  b.appendChild(el('div',null,reb));
+}
+function renderCrux(r){
+  const w=$('#cruxWrap'); w.innerHTML='';
+  const c=el('div','crux-card');
+  const t=el('div','ct'); t.appendChild(el('span','lbl','THE CRUX'));
+  c.appendChild(t);
+  c.appendChild(el('div','ctext',r.crux.text));
+  if(r.crux.why) c.appendChild(el('div','cwhy',r.crux.why));
+  w.appendChild(c);
+}
+function renderTest(r){
+  const w=$('#testWrap'); w.innerHTML='';
+  const card=el('div','test-card');
+  const head=el('div','test-head');
+  head.appendChild(el('span','star','★'));
+  head.appendChild(el('span','t','이 한 가지만 하라 — 가장 결정적인 관찰'));
+  card.appendChild(head);
+  const g=el('div','test-grid');
+  const doDiv=el('div','test-do');
+  doDiv.appendChild(el('span','k','무엇을 하나'));
+  doDiv.appendChild(document.createTextNode(r.test.do));
+  g.appendChild(doDiv);
+  const oc=el('div','outcomes');
+  const pos=el('div','outcome pos'); pos.appendChild(el('span','res','결과가 긍정이면')); pos.appendChild(document.createTextNode(r.test.posMean)); oc.appendChild(pos);
+  const neg=el('div','outcome neg'); neg.appendChild(el('span','res','결과가 부정이면')); neg.appendChild(document.createTextNode(r.test.negMean)); oc.appendChild(neg);
+  g.appendChild(oc);
+  // delta
+  const d=el('div','delta');
+  const cb=el('div','conf'); cb.appendChild(elV('v before',pctTxt(r.test.before))); cb.appendChild(el('span','cl','지금 확신')); d.appendChild(cb);
+  d.appendChild(el('span','arrow','→'));
+  const track=el('div','bar-track');
+  const fb=el('div','fill-b'); fb.style.width=pctTxt(r.test.before);
+  const fa=el('div','fill-a'); fa.style.width=pctTxt(r.test.after);
+  track.appendChild(fa); track.appendChild(fb); d.appendChild(track);
+  const ca=el('div','conf'); ca.appendChild(elV('v after',pctTxt(r.test.after))); ca.appendChild(el('span','cl','테스트 후')); d.appendChild(ca);
+  const gain=el('div','gain','+'+Math.round((r.test.after-r.test.before)*100)+'p');
+  d.appendChild(gain);
+  g.appendChild(d);
+  if(r.test.voiNote) g.appendChild(el('div',null,r.test.voiNote)).style.cssText='font-size:10.5px;color:var(--ink-faint);margin-top:2px';
+  card.appendChild(g);
+  w.appendChild(card);
+}
+// callers pass the full class string ('v before' / 'v after'), exactly what el() expects.
+function elV(cls,txt){ return el('span',cls,txt); }
+
+function renderAll(r){
+  lastRun = r;
+  $('#forkMode').innerHTML = r.engine==='live'
+    ? '<span class="mode-pill live">LIVE · 실시간 스트리밍</span>'
+    : '<span class="mode-pill demo">DEMO · 정해진 스캐폴드</span>';
+  renderAssumptions(r);
+  renderStances(r);
+  renderCrux(r);
+  renderTest(r);
+}
+
+/* ====================================================================
+   DEMO RUN
+==================================================================== */
+function runDemo(silent){
+  const txt = $('#decision').value;
+  const r = buildScaffold(txt);
+  renderAll(r);
+  bodyHTML_demo('A',r);
+  bodyHTML_demo('B',r);
+  if(!silent) toast('데모 스캐폴드 실행 완료 — 정해진 템플릿(진짜 추론 아님).','ok');
+  setStatus('');
+}
+
+/* ====================================================================
+   LIVE ENGINE — Claude Messages API, browser-direct, SSE streaming
+==================================================================== */
+const EFFORT_OK = new Set(['claude-opus-4-8','claude-opus-4-7','claude-opus-4-6','claude-sonnet-4-6']);
+
+async function callClaude({apiKey, model, system, messages, maxTokens=2000, effort='high', onText}){
+  const body = { model, max_tokens:maxTokens, system, messages, stream: !!onText };
+  if(effort && EFFORT_OK.has(model)) body.output_config = { effort }; // never on Haiku
+  let res;
+  try{
+    res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{
+        'content-type':'application/json',
+        'x-api-key':apiKey,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body: JSON.stringify(body)
+    });
+  }catch(netErr){
+    throw new Error('NETWORK: '+(netErr.message||'네트워크 오류 — 인터넷/방화벽/CORS를 확인하세요.'));
+  }
+  if(!res.ok){
+    let t=''; try{ t=await res.text(); }catch(e){}
+    throw new Error('HTTP '+res.status+' '+t.slice(0,400));
+  }
+  if(!body.stream){
+    const data = await res.json();
+    if(data.stop_reason==='refusal') return {text:'', refusal:true};
+    return { text:(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join(''), usage:data.usage };
+  }
+  // SSE streaming
+  const reader = res.body.getReader(); const dec=new TextDecoder();
+  let buf='', full='', refusal=false;
+  try{
+    while(true){
+      const {done,value} = await reader.read(); if(done) break;
+      buf += dec.decode(value,{stream:true});
+      let i;
+      while((i=buf.indexOf('\n'))>=0){
+        const line=buf.slice(0,i); buf=buf.slice(i+1);
+        if(line.startsWith('data:')){
+          const p=line.slice(5).trim(); if(!p) continue;
+          try{
+            const ev=JSON.parse(p);
+            if(ev.type==='content_block_delta' && ev.delta && ev.delta.type==='text_delta'){
+              full+=ev.delta.text; onText && onText(ev.delta.text, full);
+            }
+            if(ev.type==='message_delta' && ev.delta && ev.delta.stop_reason==='refusal'){ refusal=true; }
+          }catch(e){/* ignore keep-alive / partial */}
+        }
+      }
+    }
+  }finally{
+    // always release the stream — on success OR mid-stream drop (network blip,
+    // tab throttling, server reset) — so it isn't leaked when read() rejects.
+    try{ reader.releaseLock(); }catch(e){}
+  }
+  return { text:full, refusal };
+}
+
+function friendlyError(e){
+  const m = e.message||String(e);
+  if(m.startsWith('NETWORK')) return '네트워크 오류 — 인터넷 연결 / 광고차단 / CORS를 확인하세요. (오프라인이면 데모 스캐폴드를 쓰세요)';
+  if(m.startsWith('HTTP 401')) return '키 오류 (401) — API 키가 잘못됐거나 만료됐습니다. 키를 다시 확인하세요.';
+  if(m.startsWith('HTTP 403')) return '권한 오류 (403) — 이 키로 해당 모델/기능에 접근할 수 없습니다.';
+  if(m.startsWith('HTTP 404')) return '모델을 찾을 수 없음 (404) — 모델 ID를 확인하세요.';
+  if(m.startsWith('HTTP 429')) return '요청 한도 초과 (429) — 잠시 후 다시 시도하세요.';
+  // 400 / generic carry raw HTTP error-body text → escape before it hits toast's innerHTML
+  if(m.startsWith('HTTP 400')) return '잘못된 요청 (400) — '+escHTML(m.slice(8,200).trim()||'(상세 없음 — 브라우저 콘솔/네트워크 탭 확인)');
+  if(m.startsWith('HTTP 5')||m.startsWith('HTTP 529')) return '서버 오류 — Claude API가 일시적으로 불안정합니다. 잠시 후 재시도하세요.';
+  return '오류: '+escHTML(m.slice(0,220));
+}
+
+/* ----- JSON extraction from model text (robust to prose wrapping) ----- */
+function extractJSON(text){
+  if(!text) return null;
+  // strip code fences
+  let t=text.replace(/```json/gi,'```').trim();
+  const fence=t.indexOf('```');
+  if(fence>=0){ const end=t.indexOf('```',fence+3); if(end>fence) t=t.slice(fence+3,end); }
+  // Brace-balanced, string-aware scan from the first '{'. This is more robust
+  // than first-'{'/last-'}' when the model's prose contains stray braces
+  // (e.g. "비용 {시간·돈}" inside a text field, or a brace in trailing commentary).
+  // It still degrades gracefully to the old slice if the scan finds nothing.
+  const start=t.indexOf('{');
+  if(start>=0){
+    let depth=0, inStr=false, escNext=false;
+    for(let i=start;i<t.length;i++){
+      const ch=t[i];
+      if(inStr){
+        if(escNext) escNext=false;
+        else if(ch==='\\') escNext=true;
+        else if(ch==='"') inStr=false;
+        continue;
+      }
+      if(ch==='"'){ inStr=true; continue; }
+      if(ch==='{') depth++;
+      else if(ch==='}'){
+        depth--;
+        if(depth===0){ // matched the outermost object — try just this slice
+          const obj=t.slice(start,i+1);
+          const v=tryParse(obj); if(v) return v;
+          break; // balanced slice didn't parse; fall through to last-'}' heuristic
+        }
+      }
+    }
+  }
+  // fallback heuristic: first '{' ... last '}'
+  const a=t.indexOf('{'), b=t.lastIndexOf('}');
+  if(a<0||b<a) return null;
+  return tryParse(t.slice(a,b+1));
+}
+function tryParse(raw){
+  try{ return JSON.parse(raw); }catch(e){}
+  // soft repair: trailing commas
+  try{ return JSON.parse(raw.replace(/,\s*([}\]])/g,'$1')); }catch(e){}
+  return null;
+}
+
+async function runLive(){
+  const apiKey = $('#apikey').value.trim();
+  if(!apiKey){ toast('라이브 모드는 API 키가 필요합니다. 위에 키를 붙여넣으세요. (키 없이는 데모 스캐폴드를 쓰세요)','err'); return; }
+  const decision = $('#decision').value.trim();
+  if(!decision){ toast('먼저 결정을 입력하세요.','err'); return; }
+  const model = $('#model').value;
+  const effort = $('#effort').value;
+  const opts = {apiKey, model, effort};
+
+  setBusy(true);
+  // reset panes
+  $('#bodyA').innerHTML=''; $('#bodyB').innerHTML='';
+  $('#cruxWrap').innerHTML=''; $('#testWrap').innerHTML='';
+  $('#assumeWrap').innerHTML='';
+  $('#forkMode').innerHTML='<span class="mode-pill live">LIVE</span> <span class="spin"></span>';
+
+  try{
+    /* ---- STEP 1: ASSUMPTION EXTRACTION (single JSON call) ---- */
+    setStatus('① 핵심 가정 추출 중…');
+    const sys1 = "당신은 결정 분석가입니다. 사용자의 결정이 암묵적으로 기대는 가정들을 찾아냅니다. "
+      +"반드시 한국어로, 그리고 오직 JSON 하나만 출력하세요(설명·코드펜스 금지). 스키마:\n"
+      +'{"bearing":{"text":"가장 중요한 단 하나의 load-bearing 가정 — 가장 불확실하면서 결과 영향이 가장 큰 전제","risk":0~1,"unc":0~1},'
+      +'"secondary":[{"text":"보조 가정","risk":0~1,"unc":0~1}, ... 2~4개],'
+      +'"stanceA":"실행/찬성 변론가가 맡을 한 줄 입장","stanceB":"보류/반대 변론가가 맡을 한 줄 입장"}';
+    const r1 = await callClaude({...opts, maxTokens:1400,
+      system:sys1, messages:[{role:'user',content:"결정: "+decision}]});
+    if(r1.refusal){ throw new Error('REFUSAL'); }
+    const a = extractJSON(r1.text);
+    if(!a||!a.bearing){ throw new Error('PARSE: 가정 추출 결과를 해석할 수 없습니다.'); }
+    const result = {
+      engine:'live', decision,
+      bearing:{text:a.bearing.text, risk:num(a.bearing.risk,.75), unc:num(a.bearing.unc,.75)},
+      secondary:(a.secondary||[]).slice(0,4).map(s=>({text:s.text,risk:num(s.risk,.5),unc:num(s.unc,.5)})),
+      stanceA:a.stanceA||'이 결정을 실행해야 한다',
+      stanceB:a.stanceB||'이 결정을 보류·반대해야 한다'
+    };
+    renderAssumptions(result); renderStances(result);
+
+    /* ---- STEP 2: ADVOCATE A — opening (streamed) ---- */
+    setStatus('② 변론가 A 오프닝 (실시간)…');
+    appendRoundTag('A','오프닝');
+    const sysA = "당신은 변론가 A입니다. 아래 입장을 헌신적으로, 가장 설득력 있게 변호하세요. "
+      +"핵심 가정('"+result.bearing.text+"')을 정조준하세요. 한국어로 3~4개의 강한 논점을 간결히. 자기 입장만 변호합니다.";
+    const openA = await streamInto('A', {...opts, maxTokens:1100, system:sysA,
+      messages:[{role:'user',content:"결정: "+decision+"\n당신의 입장: "+result.stanceA}]});
+
+    /* ---- STEP 3: ADVOCATE B — opening + rebuts A (streamed) ---- */
+    setStatus('③ 변론가 B 오프닝 + A 반박 (실시간)…');
+    appendRoundTag('B','오프닝 + A 반박');
+    const sysB = "당신은 변론가 B입니다. 아래 입장을 헌신적으로 변호하고, 변론가 A의 논점을 직접 반박하세요. "
+      +"핵심 가정('"+result.bearing.text+"')을 정조준하세요. 한국어로 3~4개 논점 + A에 대한 날카로운 반박. 자기 입장만 변호합니다.";
+    const openB = await streamInto('B', {...opts, maxTokens:1200, system:sysB,
+      messages:[{role:'user',content:"결정: "+decision+"\n당신의 입장: "+result.stanceB
+        +"\n\n변론가 A의 주장:\n"+openA}]});
+
+    /* ---- STEP 4: ADVOCATE A — rebuttal round (streamed) ---- */
+    setStatus('④ 변론가 A 반박 라운드 (실시간)…');
+    appendRoundTag('A','반박 라운드');
+    const rebA = await streamInto('A', {...opts, maxTokens:900, system:sysA,
+      messages:[
+        {role:'user',content:"결정: "+decision+"\n당신의 입장: "+result.stanceA},
+        {role:'assistant',content:openA},
+        {role:'user',content:"변론가 B가 이렇게 반박했습니다:\n"+openB+"\n\nB의 가장 강한 공격을 직접 받아쳐 재반박하세요. 한국어, 간결하게."}
+      ]});
+
+    const transcript = "[A 오프닝]\n"+openA+"\n\n[B 오프닝+반박]\n"+openB+"\n\n[A 재반박]\n"+rebA;
+
+    /* ---- STEP 5: REFEREE — name THE crux (JSON) ---- */
+    setStatus('⑤ 심판: 핵심쟁점 합성 중…');
+    $('#cruxWrap').innerHTML='<span style="color:var(--ink-dim);font-size:12px">합성 중 <span class="spin"></span></span>';
+    const sysC = "당신은 중립 심판입니다. 두 변론가의 논쟁을 읽고, '해결되면 결정이 뒤집히는 단 하나의 핵심쟁점(crux)'을 짚어내세요. "
+      +"오직 JSON 하나만 한국어로 출력: {\"text\":\"핵심쟁점 한 문장\",\"why\":\"왜 이것이 결정을 가르는 단 하나인지 2문장\"}";
+    const r3 = await callClaude({...opts, maxTokens:900, system:sysC,
+      messages:[{role:'user',content:"결정: "+decision+"\n\n논쟁 전문:\n"+transcript}]});
+    if(r3.refusal) throw new Error('REFUSAL');
+    const cj = extractJSON(r3.text) || {text:r3.text.slice(0,200), why:''};
+    result.crux = {text:cj.text||'핵심쟁점을 특정하지 못했습니다.', why:cj.why||''};
+    renderCrux(result);
+
+    /* ---- STEP 6: INFO-GAIN RANKED DECISIVE TEST (JSON) ---- */
+    setStatus('⑥ 정보가치 1위 결정적 테스트 산출 중…');
+    $('#testWrap').innerHTML='<span style="color:var(--ink-dim);font-size:12px">랭킹 중 <span class="spin"></span></span>';
+    const sysT = "당신은 실험 설계자입니다. 핵심쟁점을 풀기 위한 관찰/실험 후보들을 머릿속으로 생성하고, "
+      +"'기대 불확실성 감소(정보가치, VOI)'가 가장 큰 단 하나를 골라 구체적으로 처방하세요. "
+      +"오직 JSON 하나만 한국어로 출력:\n"
+      +'{"do":"정확히 무엇을 할지 — 구체적이고 1~2주 안에 실행 가능하게",'
+      +'"posMean":"결과가 긍정/참이면 무슨 뜻이고 무엇을 하라",'
+      +'"negMean":"결과가 부정/거짓이면 무슨 뜻이고 무엇을 하라",'
+      +'"before":0~1(테스트 전 현재 확신),"after":0~1(테스트 후 예상 확신, before보다 커야 함),'
+      +'"voiNote":"이 테스트를 1위로 고른 이유 한 줄(정보가치 기준)"}';
+    const r4 = await callClaude({...opts, maxTokens:1100, system:sysT,
+      messages:[{role:'user',content:"결정: "+decision+"\n핵심쟁점: "+result.crux.text
+        +"\n핵심 가정: "+result.bearing.text}]});
+    if(r4.refusal) throw new Error('REFUSAL');
+    const tj = extractJSON(r4.text);
+    if(!tj||!tj.do){ throw new Error('PARSE: 테스트 결과를 해석할 수 없습니다.'); }
+    let before=num(tj.before,.39), after=num(tj.after,.77);
+    if(after<=before) after=clamp(before+0.3,0,0.95);
+    result.test = {do:tj.do, posMean:tj.posMean||'가정이 참으로 확인됨 → 헌신하라.',
+      negMean:tj.negMean||'가정이 거짓 → 방향을 바꾸라.', before, after, voiNote:tj.voiNote||''};
+    renderTest(result);
+
+    lastRun = result;
+    $('#forkMode').innerHTML='<span class="mode-pill live">LIVE · 완료</span>';
+    setStatus('완료 — 라이브 멀티에이전트 추론.');
+    toast('라이브 분열 완료. 결정 일지에 저장할 수 있습니다.','ok');
+  }catch(e){
+    if(e.message==='REFUSAL'){
+      toast('모델이 이 요청을 거부했습니다(refusal). 표현을 바꾸거나 데모 스캐폴드를 사용하세요.','err');
+    }else if((e.message||'').startsWith('PARSE')){
+      toast('모델 응답 해석 실패 — 다시 시도하거나 effort를 high 이상으로 올리세요. ('+e.message.slice(7)+')','err');
+    }else{
+      toast(friendlyError(e),'err');
+    }
+    $('#forkMode').innerHTML='<span class="mode-pill demo">중단됨</span>';
+    setStatus('');
+  }finally{
+    setBusy(false);
+  }
+}
+function num(x,d){ const n=Number(x); return isFinite(n)?clamp(n,0,1):d; }
+
+function appendRoundTag(side,label){
+  const b=$(side==='A'?'#bodyA':'#bodyB');
+  b.appendChild(el('span','round-tag',label));
+  b.appendChild(document.createElement('br'));
+}
+/* stream model text into a pane, returns full text */
+async function streamInto(side, opts){
+  const b=$(side==='A'?'#bodyA':'#bodyB');
+  const span=el('span'); span.className='cursor-blink'; b.appendChild(span);
+  try{
+    const res = await callClaude({...opts, onText:(_chunk,full)=>{ span.textContent=full; span.scrollIntoView&&0; }});
+    if(res.refusal){ span.textContent += '\n[모델이 이 부분에서 거부했습니다]'; }
+    return res.text;
+  }finally{
+    span.className=''; // always stop the blinking cursor, even if the stream threw
+  }
+}
+
+/* ====================================================================
+   DECISION JOURNAL  (localStorage)
+==================================================================== */
+function loadJournal(){
+  try{ return JSON.parse(localStorage.getItem(LS.journal)||'[]'); }catch(e){ return []; }
+}
+function saveJournalArr(arr){
+  try{ localStorage.setItem(LS.journal, JSON.stringify(arr)); }catch(e){ toast('일지 저장 실패(저장공간?).','err'); }
+}
+function renderJournal(){
+  const arr=loadJournal();
+  const w=$('#journalCards'); w.innerHTML='';
+  if(!arr.length){ w.appendChild(el('div','empty','아직 저장된 결정이 없습니다. 분석 후 “이 결정을 일지에 저장”을 눌러보세요.')); return; }
+  arr.slice().reverse().forEach(item=>{
+    const c=el('div','jcard');
+    c.appendChild(el('div','jd',item.decision||'(제목 없음)'));
+    const meta=el('div','jmeta');
+    meta.appendChild(el('span',null,new Date(item.ts).toLocaleString('ko-KR')));
+    meta.appendChild(el('span','mp',(item.engine==='live'?'LIVE':'DEMO')));
+    c.appendChild(meta);
+    if(item.crux) c.appendChild(el('div','jcrux','쟁점 · '+item.crux));
+    if(item.test) c.appendChild(el('div','jtest','테스트 · '+item.test));
+    // outcome
+    if(item.outcome){
+      c.appendChild(el('div','jout-saved','결과 · '+item.outcome));
+    }else{
+      const oc=el('div','joutcome');
+      const inp=el('input'); inp.placeholder='나중에: 실제 결과를 기록…';
+      const btn=el('button','btn','기록'); btn.onclick=()=>{
+        const v=inp.value.trim(); if(!v){return;}
+        const all=loadJournal(); const t=all.find(x=>x.id===item.id); if(t){t.outcome=v; saveJournalArr(all); renderJournal();}
+      };
+      oc.appendChild(inp); oc.appendChild(btn); c.appendChild(oc);
+    }
+    const row=el('div','jrow');
+    const del=el('button','btn ghost danger','삭제'); del.onclick=()=>{
+      const all=loadJournal().filter(x=>x.id!==item.id); saveJournalArr(all); renderJournal();
+    };
+    row.appendChild(del); c.appendChild(row);
+    w.appendChild(c);
+  });
+}
+function saveCurrent(){
+  if(!lastRun){ toast('먼저 결정을 분석하세요(라이브 또는 데모).','err'); return; }
+  const arr=loadJournal();
+  arr.push({
+    id:'d'+Date.now()+Math.random().toString(36).slice(2,6),
+    ts:Date.now(),
+    engine:lastRun.engine,
+    decision:lastRun.decision,
+    bearing:lastRun.bearing&&lastRun.bearing.text,
+    crux:lastRun.crux&&lastRun.crux.text,
+    test:lastRun.test&&lastRun.test.do,
+    confBefore:lastRun.test&&lastRun.test.before,
+    confAfter:lastRun.test&&lastRun.test.after,
+    outcome:null
+  });
+  saveJournalArr(arr); renderJournal();
+  toast('결정 일지에 저장했습니다. 나중에 실제 결과를 적어두면 학습이 쌓입니다.','ok');
+}
+
+/* ====================================================================
+   UI WIRING
+==================================================================== */
+function toast(msg,kind){
+  const t=$('#toast'); t.className='toast '+(kind||''); t.innerHTML=msg.replace(/^([^—:]{1,18}[—:])/,'<b>$1</b>');
+  t.classList.remove('hidden');
+  clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.add('hidden'), kind==='err'?6500:3800);
+}
+function setStatus(s){ const e=$('#runstatus'); e.innerHTML = s? (/(중|랭킹|합성|실시간)…?$/.test(s)?'<span class="spin"></span> ':'')+esc(s):''; }
+function setBusy(b){
+  $('#runLive').disabled=b; $('#runDemo').disabled=b;
+}
+function refreshKeyState(){
+  const k=$('#apikey').value.trim();
+  const e=$('#keystate');
+  if(k){ e.className='keystate ok'; e.textContent='키 감지됨 — 라이브 멀티에이전트 추론 사용 가능. (브라우저에만 저장)'; }
+  else { e.className='keystate no'; e.textContent='키 없음 — 오프라인 데모 + 일지만 사용 가능'; }
+}
+
+function init(){
+  // samples
+  const sw=$('#samples');
+  SAMPLES.forEach(s=>{ const c=el('button','chip',s); c.onclick=()=>{ $('#decision').value=s; $('#decision').focus(); }; sw.appendChild(c); });
+
+  // restore prefs
+  const sk=localStorage.getItem(LS.key); if(sk) $('#apikey').value=sk;
+  const sm=localStorage.getItem(LS.model); if(sm) $('#model').value=sm;
+  const se=localStorage.getItem(LS.effort); if(se) $('#effort').value=se;
+  syncEffortLock(); refreshKeyState();
+
+  // key persistence
+  $('#apikey').addEventListener('input', ()=>{
+    const v=$('#apikey').value.trim();
+    if(v) localStorage.setItem(LS.key,v); else localStorage.removeItem(LS.key);
+    refreshKeyState();
+  });
+  $('#clearKey').onclick=()=>{ $('#apikey').value=''; localStorage.removeItem(LS.key); refreshKeyState(); toast('키를 이 브라우저에서 지웠습니다.','ok'); };
+
+  $('#model').addEventListener('change',()=>{ localStorage.setItem(LS.model,$('#model').value); syncEffortLock(); });
+  $('#effort').addEventListener('change',()=>{ localStorage.setItem(LS.effort,$('#effort').value); });
+
+  $('#runLive').onclick=runLive;
+  $('#runDemo').onclick=()=>runDemo(false);
+
+  $('#saveJournal').onclick=saveCurrent;
+  $('#exportJournal').onclick=()=>{
+    const data=JSON.stringify(loadJournal(),null,2);
+    const blob=new Blob([data],{type:'application/json'});
+    const a=el('a'); a.href=URL.createObjectURL(blob); a.download='cognitive-mitosis-journal.json'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  };
+  $('#clearJournal').onclick=()=>{ if(confirm('결정 일지를 전부 삭제할까요? 되돌릴 수 없습니다.')){ saveJournalArr([]); renderJournal(); } };
+
+  renderJournal();
+
+  // AUTO-RUN offline scaffold on load with a built-in sample so the page
+  // is never empty and works fully offline / with no key.
+  if(!$('#decision').value) $('#decision').value = SAMPLES[0];
+  runDemo(true);
+}
+// Haiku does NOT support output_config.effort -> disable selector for it.
+function syncEffortLock(){
+  const isHaiku = $('#model').value==='claude-haiku-4-5';
+  const eff=$('#effort');
+  eff.disabled = isHaiku;
+  eff.title = isHaiku ? 'Haiku 4.5는 effort 파라미터를 지원하지 않습니다(오류 발생) — 자동 비활성화' : '';
+  eff.style.opacity = isHaiku ? .45 : 1;
+}
+
+document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>
